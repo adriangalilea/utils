@@ -150,13 +150,16 @@ else
 fi
 
 if command -v swift >/dev/null; then
-	# Built in a copy so .build never lands in this repo; LOCAL swaps the
-	# pinned revision for the checkout (Package.swift reads SWIFT_UTILS).
+	# Built in a copy so .build never lands in this repo; LOCAL writes the
+	# checkout's path in the copy's manifest where the pinned release stands.
 	cp -R probes/swift "$work/swift-probe"
-	local_utils=()
-	[ -n "${LOCAL:-}" ] && local_utils=(SWIFT_UTILS="$LOCAL/swift-utils")
-	if env ${local_utils[@]+"${local_utils[@]}"} swift build -c release --package-path "$work/swift-probe" >"$work/swift-build.log" 2>&1; then
-		probe swift "$(env ${local_utils[@]+"${local_utils[@]}"} swift build -c release --package-path "$work/swift-probe" --show-bin-path)/probe"
+	if [ -n "${LOCAL:-}" ]; then
+		pinned='.package(url: "https://github.com/adriangalilea/swift-utils", exact: "'
+		grep -qF "$pinned" "$work/swift-probe/Package.swift" || { echo "probes/swift/Package.swift no longer pins swift-utils as run.sh expects" >&2; exit 1; }
+		sed -i '' "s|\.package(url: \"https://github.com/adriangalilea/swift-utils\", exact: \"[^\"]*\")|.package(path: \"$LOCAL/swift-utils\")|" "$work/swift-probe/Package.swift"
+	fi
+	if swift build -c release --package-path "$work/swift-probe" >"$work/swift-build.log" 2>&1; then
+		probe swift "$(swift build -c release --package-path "$work/swift-probe" --show-bin-path)/probe"
 	else
 		printf '%-6s FAIL   build\n' swift
 		sed 's/^/    /' "$work/swift-build.log" | tail -20

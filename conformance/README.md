@@ -26,7 +26,7 @@ The ship run starts a collector on 127.0.0.1, runs the probe against it and wait
 | `probes/go` | `go` | `go.mod`, pinned; `LOCAL`: a `replace` to the checkout |
 | `probes/ts` | `node`, `npm` | `package.json`, pinned; `LOCAL`: the checkout, built |
 | `probes/py` | `uv`, `python3` | `uv run --with "adrian-utils>=0.8.1"`, refreshed from PyPI; `LOCAL`: the checkout, editable |
-| `probes/swift` | `swift` 6.2+ (macOS 26) | `Package.swift`, swift-utils pinned by revision, built in a copy; `LOCAL`: the checkout (`SWIFT_UTILS`) |
+| `probes/swift` | `swift` 6.2+ (macOS 26) | `Package.swift`, swift-utils pinned by revision, built in a copy; `LOCAL`: the checkout, written as a path in the copy's manifest |
 
 A missing toolchain is reported `SKIP`, not a failure. The exit code is non-zero only when a library that ran disagrees with the contract.
 
